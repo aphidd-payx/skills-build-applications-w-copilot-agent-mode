@@ -30,13 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Keep React responsible for routing, loading/error/empty states, and rendering API data. Centralize HTTP behavior in the shared API client and preserve relative /api paths for Vite proxying.
+- Logic tier decision: Implement Express route handlers and service validation only after the Mongoose contracts exist. Return deliberate 4xx responses for invalid IDs or missing entities, and keep HTTP concerns outside the models.
+- Data tier decision: First complete Mongoose schemas and seed data, including required fields, relationships, defaults, and idempotency. MongoDB remains on port 27017.
+- Activity tracking approach: Add required user, team, type, minutes, points, and occurredAt fields. Validate submitted IDs and entity existence before creation, then implement create/list behavior.
+- Team management approach: Require name and mascot, default members to an empty array, and preserve submitted names and memberships through create/list operations.
+- Leaderboard approach: Aggregate activity points by team, sort totals descending, and assign each result a 1-based rank only after the underlying activity and team data works.
+- Workout suggestions approach: Match the seeded or existing user by email, derive a focus from their goal or recent activities, and return matching workouts with a clear reason. Implement it last because it depends on users, activities, and workouts.
 
 ## Test plan
 
@@ -47,3 +47,6 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+Validate backend incrementally: data suite, API suite, then both backend builds.
+Validate frontend: presentation tests, then frontend build.
